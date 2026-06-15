@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum FeedbackCategory {
+  BUG
+  FEATURE_REQUEST
+  UX_ISSUE
+  OTHER
+}
+
+model Team {
+  id                String     @id @default(uuid())
+  name              String
+  members           User[]
+  assignedFeedbacks Feedback[] @relation("AssignedTeam")
+}
+
+model User {
+  id                 String     @id @default(uuid())
+  email              String     @unique
+  teamId             String?
+  team               Team?      @relation(fields: [teamId], references: [id])
+  submittedFeedbacks Feedback[] @relation("SubmittedBy")
+  comments           Comment[]
+}
+
+model Feedback {
+  id             String                  @id @default(uuid())
+  content        String
+  submittedAt    DateTime                @default(now())
+  priority       Priority                @default(LOW)
+  flagged        Boolean                 @default(false)
+  submittedById  String
+  submittedBy    User                    @relation("SubmittedBy", fields: [submittedById], references: [id])
+  assignedTeamId String?
+  assignedTeam   Team?                   @relation("AssignedTeam", fields: [assignedTeamId], references: [id])
+  features       FeedbackFeature[]
+  comments       Comment[]
+  classification FeedbackClassification?
+}
+
+model Feature {
+  id        String            @id @default(uuid())
+  name      String            @unique
+  feedbacks FeedbackFeature[]
+}
+
+model FeedbackFeature {
+  feedbackId String
+  featureId  String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id])
+  feature    Feature  @relation(fields: [featureId], references: [id])
+
+  @@id([feedbackId, featureId])
+}
+
+model Comment {
+  id         String   @id @default(uuid())
+  content    String
+  createdAt  DateTime @default(now())
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id])
+}
+
+model FeedbackClassification {
+  id         String           @id @default(uuid())
+  feedbackId String           @unique
+  feedback   Feedback         @relation(fields: [feedbackId], references: [id])
+  category   FeedbackCategory
+  confidence Float
+  createdAt  DateTime         @default(now())
+}

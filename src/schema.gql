@@ -1,0 +1,88 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Comment {
+  author: User!
+  content: String!
+  createdAt: DateTime!
+  feedbackId: ID!
+  id: ID!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Feature {
+  id: ID!
+  name: String!
+}
+
+type Feedback {
+  assignedTeamId: ID
+  classification: FeedbackClassification
+  comments: [Comment!]!
+  content: String!
+  features: [Feature!]!
+  flagged: Boolean!
+  id: ID!
+  priority: Priority!
+  submittedAt: DateTime!
+  submittedBy: User!
+}
+
+enum FeedbackCategory {
+  BUG
+  FEATURE_REQUEST
+  OTHER
+  UX_ISSUE
+}
+
+type FeedbackClassification {
+  category: FeedbackCategory!
+  confidence: Float!
+  createdAt: DateTime!
+  id: ID!
+}
+
+type Mutation {
+  addComment(authorId: ID!, content: String!, feedbackId: ID!): Comment!
+  createFeature(name: String!): Feature!
+  createTeam(name: String!): Team!
+  createUser(email: String!, teamId: ID): User!
+  submitFeedback(content: String!, featureIds: [ID!]!, priority: Priority!, submittedBy: ID!): Feedback!
+}
+
+enum Priority {
+  HIGH
+  LOW
+  MEDIUM
+}
+
+type Query {
+  features: [Feature!]!
+  feedback(id: ID!): Feedback!
+  feedbacks(category: FeedbackCategory, flagged: Boolean, priority: Priority, teamId: ID): [Feedback!]!
+  teamFeedbackSummary(teamId: ID!): TeamSummary!
+  teams: [Team!]!
+  users: [User!]!
+}
+
+type Team {
+  id: ID!
+  name: String!
+}
+
+type TeamSummary {
+  flaggedCount: Int!
+  topFeatures: [Feature!]!
+  totalFeedback: Int!
+}
+
+type User {
+  email: String!
+  id: ID!
+  teamId: ID
+}
